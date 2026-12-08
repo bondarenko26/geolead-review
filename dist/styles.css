@@ -211,7 +211,7 @@ select { appearance: none; padding-right: 27px; cursor: pointer; }
 .card-actions .button { min-height: 44px; }
 .status-area { display: grid; gap: 12px; }
 .status-title { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
-.status-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.status-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .status-grid .button { text-align: left; justify-content: flex-start; min-height: 48px; }
 .status-grid button[aria-pressed="true"] { background: var(--selection); border-color: var(--green); }
 .navigation-row { display: flex; flex-wrap: wrap; gap: 7px 14px; justify-content: space-between; align-items: center; }
@@ -247,6 +247,11 @@ textarea { display: block; min-height: 90px; resize: vertical; }
 .record-button:hover { background: #f4f8f2; }
 .record-name { display: block; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
 .record-detail { display: block; color: var(--muted); font-size: .9rem; margin-top: 2px; overflow-wrap: anywhere; }
+.record-candidate { flex: 1 1 16rem; min-width: 0; }
+.record-note {
+  display: block; margin-top: 8px; padding-inline-start: 8px; border-inline-start: 2px solid var(--line);
+  font-size: .9rem; white-space: pre-wrap; overflow-wrap: anywhere;
+}
 .record-meta { flex: 0 0 auto; max-width: 48%; text-align: right; }
 .record-meta .pill { text-align: left; }
 .record-active { font-size: .87rem; }

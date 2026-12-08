@@ -7,11 +7,15 @@ export const EXTRA_HEADERS = ["Строка исходного файла", "П�
 
 export const STATUSES = Object.freeze([
   { id: "online", label: "Есть онлайн-запись" },
-  { id: "contact", label: "Только звонок или переписка" },
+  { id: "contact", label: "Звонок или переписка" },
+  { id: "not_working", label: "Не работает" },
+]);
+export const LEGACY_STATUSES = Object.freeze([
   { id: "unclear", label: "Неясно" },
   { id: "skip", label: "Пропустить" },
 ]);
-export const STATUS_LABEL = new Map(STATUSES.map(({ id, label }) => [id, label]));
+export const STATUS_LABEL = new Map([...STATUSES, ...LEGACY_STATUSES].map(({ id, label }) => [id, label]));
+const SELECTABLE_STATUSES = new Set(STATUSES.map(({ id }) => id));
 export const UNREVIEWED = "Не проверено";
 export const DEFAULT_FILTERS = Object.freeze({
   region: "moscow", regionQuery: "", category: "any", categoryQuery: "", minReviews: 12, minRating: 4.4,
@@ -192,7 +196,7 @@ export function applyAction(progress, total, action) {
       throw new ReviewError("Карточка недоступна. Откройте её снова.");
     }
     const mark = { ...markAt(progress, index) };
-    if (action.type === "status" && STATUS_LABEL.has(action.status)) {
+    if (action.type === "status" && SELECTABLE_STATUSES.has(action.status)) {
       mark.status = action.status;
       mark.checkedAt = new Date().toISOString();
       if (action.advance && index === cursor && cursor < batchEnd) next.cursor += 1;

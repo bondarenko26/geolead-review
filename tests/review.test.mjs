@@ -4,7 +4,7 @@ import test from "node:test";
 import "fake-indexeddb/auto";
 import * as XLSX from "../dist/vendor/xlsx.mjs";
 import {
-  DEFAULT_FILTERS, EXTRA_HEADERS, ReviewError, applyAction, columnIndexes, filteredIndexes, initialProgress,
+  DEFAULT_FILTERS, EXTRA_HEADERS, STATUSES, ReviewError, applyAction, columnIndexes, filteredIndexes, initialProgress,
   makeBackup, readBackup, searchUrl,
 } from "../dist/model.mjs";
 import {
@@ -72,12 +72,13 @@ test("граница десятки, заметки и статусы сохра
   for (let position = 0; position < 10; position += 1) {
     progress = await updateReview(db, first.session, {
       type: "status", index: position, expectedCursor: position, advance: true,
-      status: position === 0 ? "contact" : "skip",
+      status: position === 0 ? "contact" : "not_working",
     });
   }
   await assert.rejects(updateReview(db, first.session, { type: "previous", expectedCursor: 9 }), ReviewError);
   assert.equal(progress.batchEnd, 10);
-  assert.deepEqual(filteredIndexes(12, progress, "marked"), [0]);
+  assert.equal(filteredIndexes(12, progress, "marked").length, 10);
+  assert.deepEqual(filteredIndexes(12, progress, "contact"), [0]);
   db.close();
 
   db = await openDatabase();
@@ -126,6 +127,31 @@ test("экспорт по статусу, форматы ячеек и резе�
   assert.equal(filtered.Sheets[filtered.SheetNames[0]]["!ref"], "A1:N2");
 });
 
+test("новые статусы и чтение отметок из старой резервной копии", () => {
+  const session = sample();
+  const total = session.candidates.length;
+  const checkedAt = "2026-12-06T12:00:00.000Z";
+  const progress = {
+    ...initialProgress(total),
+    marks: {
+      0: { status: "unclear", checkedAt, note: "Старая заметка" },
+      1: { status: "skip", checkedAt, note: "" },
+    },
+  };
+  assert.deepEqual(STATUSES.map(({ label }) => label), ["Есть онлайн-запись", "Звонок или переписка", "Не работает"]);
+  assert.deepEqual(readBackup(makeBackup(session, progress)).progress, progress);
+  assert.deepEqual(filteredIndexes(total, progress, "marked"), [0]);
+  assert.deepEqual(filteredIndexes(total, progress, "skip"), [1]);
+  assert.throws(() => applyAction(progress, total, { type: "status", index: 0, status: "unclear" }), ReviewError);
+
+  const next = applyAction(progress, total, { type: "status", index: 0, status: "not_working" });
+  const workbook = XLSX.read(exportExcel(session, next, "not_working"), { type: "array" });
+  const sheet = workbook.Sheets[workbook.SheetNames[0]];
+  assert.equal(sheet.L2.v, "Не работает");
+  assert.equal(sheet.N2.v, "Старая заметка");
+  assert.deepEqual(filteredIndexes(total, next, "not_working"), [0]);
+});
+
 test("приложенная выгрузка GeoLeadScraper и круговой экспорт", { skip: !process.env.GEOLEAD_SAMPLE }, () => {
   const bytes = readFileSync(process.env.GEOLEAD_SAMPLE);
   const session = importExcel(bytes, "проверка.xlsx", { ...DEFAULT_FILTERS, category: "salons" });
@@ -139,6 +165,6 @@ test("приложенная выгрузка GeoLeadScraper и круговой
   const exported = XLSX.read(exportExcel(session, progress), { type: "array" });
   const sheet = exported.Sheets[exported.SheetNames[0]];
   assert.equal(sheet["!ref"], "A1:P228");
-  assert.equal(sheet.N2.v, "Только звонок или переписка");
+  assert.equal(sheet.N2.v, "Звонок или переписка");
   assert.deepEqual(readFileSync(process.env.GEOLEAD_SAMPLE), bytes);
 });

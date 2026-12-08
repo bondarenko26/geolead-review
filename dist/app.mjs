@@ -1,5 +1,5 @@
 import {
-  BACKUP_LIMIT, BATCH_SIZE, INPUT_LIMIT, NOTE_LIMIT, STATUSES, STATUS_LABEL, UNREVIEWED,
+  BACKUP_LIMIT, BATCH_SIZE, INPUT_LIMIT, LEGACY_STATUSES, NOTE_LIMIT, STATUSES, STATUS_LABEL, UNREVIEWED,
   ReviewError, columnIndexes, countProgress, field, filteredIndexes, makeBackup, markAt,
   readBackup, safeHttp, searchUrl, stringValue, validateFilters,
 } from "./model.mjs";
@@ -265,8 +265,10 @@ function renderMarked() {
 
   const results = filteredIndexes(state.session.candidates.length, state.progress, state.markedFilter);
   const filter = el("select", { id: "mark-filter", name: "mark-filter" });
+  const savedStatuses = new Set(Object.values(state.progress.marks).map(mark => mark.status));
+  const legacyFilters = LEGACY_STATUSES.filter(({ id }) => savedStatuses.has(id) || state.markedFilter === id);
   const filters = [
-    { id: "marked", label: "Все отмеченные без пропущенных" }, ...STATUSES,
+    { id: "marked", label: "Все отмеченные" }, ...STATUSES, ...legacyFilters,
     { id: "unreviewed", label: UNREVIEWED }, { id: "all", label: "Все кандидаты" },
   ];
   for (const status of filters) {
@@ -290,9 +292,10 @@ function renderMarked() {
       list.append(el("li", {}, el("button", {
         type: "button", class: "record-button", "data-action": "open-candidate", "data-index": index,
       },
-      el("span", {},
+      el("span", { class: "record-candidate" },
         el("span", { class: "record-name" }, caption(field(row, state.indexes, "title"))),
         el("span", { class: "record-detail" }, caption(field(row, state.indexes, "address"))),
+        mark.note ? el("span", { class: "record-note" }, mark.note) : null,
       ),
       el("span", { class: "record-meta" }, statusPill(mark.status)))));
     }
