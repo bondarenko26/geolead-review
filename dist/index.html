@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4f6f1">
+  <meta name="description" content="Ручная проверка кандидатов из Excel. Выгрузки, статусы и заметки хранятся на вашем устройстве.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; img-src 'self' data:; style-src 'self'">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/review-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="./icons/review-180.png">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.mjs"></script>
+  <title>Проверка выгрузок</title>
+</head>
+<body>
+  <header class="topbar">
+    <div class="frame header-inner">
+      <div class="brand"><span class="brand-icon" aria-hidden="true"><i></i></span><span>Проверка выгрузок</span></div>
+      <div class="header-actions">
+        <span id="offline-status" class="offline-chip" hidden><i aria-hidden="true"></i><span>Офлайн готов</span></span>
+        <button type="button" id="install-button" class="button secondary compact"><span class="icon icon-device" aria-hidden="true"></span>Установка</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="nav-band">
+    <nav class="frame tabs" aria-label="Разделы">
+      <button type="button" data-tab="review" aria-current="page">Проверка</button>
+      <button type="button" data-tab="marked">Отмеченные<span class="tab-count" id="marked-count" hidden></span></button>
+      <button type="button" data-tab="files">Выгрузки</button>
+    </nav>
+  </div>
+
+  <main class="frame page" id="app">
+    <div id="notice" class="notice" role="status" hidden>
+      <span id="notice-text"></span><a id="notice-link" hidden></a>
+      <button id="notice-close" class="notice-close" type="button" aria-label="Закрыть сообщение">×</button>
+    </div>
+
+    <section id="import-panel" aria-labelledby="import-title">
+      <header class="hero">
+        <div class="hero-text">
+          <h1 id="import-title" tabindex="-1">Проверка кандидатов<br class="desktop-break"> из Excel</h1>
+          <p>Откройте выгрузку GeoLeadScraper, чтобы проверить карточки и сохранить результат.</p>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="art-grid"></div>
+          <div class="art-shadow"></div>
+          <div class="art-sheet"><i></i><i></i><i></i><i></i></div>
+          <div class="art-check"><i></i></div>
+        </div>
+      </header>
+
+      <div class="workspace-grid import-grid">
+        <section class="panel upload-panel" aria-labelledby="upload-title">
+          <div class="section-head">
+            <div><h2 id="upload-title">Импорт выгрузки</h2><p class="muted">Файл обрабатывается на этом устройстве.</p></div>
+            <a class="filter-jump" href="#import-filters">Фильтры</a>
+          </div>
+          <div class="dropzone" id="dropzone">
+            <span class="upload-icon" aria-hidden="true"><i class="icon icon-file"></i></span>
+            <strong>Откройте таблицу</strong>
+            <p class="muted">Формат .xlsx до 20 МБ<span class="drag-hint">. Файл можно перетащить сюда</span>.</p>
+            <button id="choose-file" class="button primary" type="button" disabled>Выбрать XLSX</button>
+          </div>
+          <div class="import-footer">
+            <button id="load-demo" class="text-button" type="button" disabled>Попробовать на примере</button>
+            <button id="return-review" class="text-button" type="button" hidden>Продолжить текущую проверку</button>
+          </div>
+        </section>
+
+        <form class="panel filters-panel" id="import-filters" aria-labelledby="filters-title">
+          <div class="section-head">
+            <div><h2 id="filters-title">Фильтры</h2><p class="muted">Применяются при загрузке файла.</p></div>
+          </div>
+          <label for="region">Регион</label>
+          <div class="select"><select id="region" name="region">
+            <option value="moscow">Москва и Московская область</option>
+            <option value="any">Любой регион</option>
+            <option value="custom">Указать регион</option>
+          </select></div>
+          <div id="region-custom" hidden>
+            <label for="region-query">Города или регионы через запятую</label>
+            <input type="text" id="region-query" name="regionQuery" maxlength="120" placeholder="Например, Казань">
+          </div>
+
+          <label for="category">Категория</label>
+          <div class="select"><select id="category" name="category">
+            <option value="any">Любая категория</option>
+            <option value="salons">Салоны красоты</option>
+            <option value="coffee">Кофейни</option>
+            <option value="custom">Указать категорию</option>
+          </select></div>
+          <div id="category-custom" hidden>
+            <label for="category-query">Категории через запятую</label>
+            <input type="text" id="category-query" name="categoryQuery" maxlength="120" placeholder="Например, стоматология">
+          </div>
+
+          <div class="thresholds">
+            <label for="min-reviews">Отзывы от<input type="text" inputmode="numeric" id="min-reviews" name="minReviews" value="12" maxlength="9"></label>
+            <label for="min-rating">Рейтинг от<input type="text" inputmode="decimal" id="min-rating" name="minRating" value="4,4" maxlength="5"></label>
+          </div>
+          <p class="hint">Пустое поле отключает порог.</p>
+        </form>
+      </div>
+    </section>
+
+    <section id="review-panel" aria-label="Очередь проверки" hidden></section>
+    <section id="marked-panel" aria-label="Отмеченные кандидаты" hidden></section>
+    <section id="files-panel" aria-label="Загруженные выгрузки" hidden></section>
+
+    <input type="file" id="xlsx-input" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+    <input type="file" id="backup-input" accept=".json,application/json" hidden>
+    <noscript>Включите JavaScript, чтобы открыть и проверить XLSX на этом устройстве.</noscript>
+  </main>
+
+  <dialog id="install-dialog" aria-labelledby="install-title">
+    <div class="dialog-content">
+      <div class="section-head">
+        <h2 id="install-title">Добавить на экран «Домой»</h2>
+        <button id="close-install" class="notice-close" type="button" aria-label="Закрыть окно">×</button>
+      </div>
+      <ol>
+        <li>Откройте эту страницу в Safari на iPhone или iPad.</li>
+        <li>В меню «Поделиться» или «Ещё» выберите «На экран Домой». Включите «Открывать как веб-приложение», если видите этот переключатель.</li>
+        <li>Запустите приложение с иконки, пока есть интернет, и дождитесь отметки «Офлайн готов».</li>
+      </ol>
+      <p class="muted">Для поиска в Яндекс Картах нужен интернет. Резервная копия поможет перенести выгрузку с отметками на другое устройство.</p>
+    </div>
+  </dialog>
+</body>
+</html>

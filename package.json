@@ -1,0 +1,11 @@
+{
+  "name": "geolead-review-pwa",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "fake-indexeddb": "6.2.4"
+  }
+}
