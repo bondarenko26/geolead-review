@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f4f6f1">
+  <meta name="theme-color" content="#f5f6f3">
   <meta name="description" content="Ручная проверка кандидатов из Excel. Выгрузки, статусы и заметки хранятся на вашем устройстве.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; img-src 'self' data:; style-src 'self'">
   <link rel="manifest" href="./manifest.webmanifest">
@@ -39,31 +39,32 @@
     </div>
 
     <section id="import-panel" aria-labelledby="import-title">
-      <header class="hero">
-        <div class="hero-text">
-          <h1 id="import-title" tabindex="-1">Проверка кандидатов<br class="desktop-break"> из Excel</h1>
-          <p>Откройте выгрузку GeoLeadScraper, чтобы проверить карточки и сохранить результат.</p>
-        </div>
-        <div class="hero-art" aria-hidden="true">
-          <div class="art-grid"></div>
-          <div class="art-shadow"></div>
-          <div class="art-sheet"><i></i><i></i><i></i><i></i></div>
-          <div class="art-check"><i></i></div>
+      <header class="page-heading import-heading">
+        <div>
+          <h1 id="import-title" tabindex="-1">Проверка кандидатов</h1>
+          <p>Откройте XLSX из GeoLeadScraper и проверьте кандидатов по карточкам.</p>
         </div>
       </header>
 
       <div class="workspace-grid import-grid">
         <section class="panel upload-panel" aria-labelledby="upload-title">
           <div class="section-head">
-            <div><h2 id="upload-title">Импорт выгрузки</h2><p class="muted">Файл обрабатывается на этом устройстве.</p></div>
+            <h2 id="upload-title">Импорт выгрузки</h2>
             <a class="filter-jump" href="#import-filters">Фильтры</a>
           </div>
           <div class="dropzone" id="dropzone">
             <span class="upload-icon" aria-hidden="true"><i class="icon icon-file"></i></span>
-            <strong>Откройте таблицу</strong>
-            <p class="muted">Формат .xlsx до 20 МБ<span class="drag-hint">. Файл можно перетащить сюда</span>.</p>
+            <div class="drop-instructions">
+              <strong>Файл Excel</strong>
+              <p class="muted">.xlsx до 20 МБ<span class="drag-hint"> · можно перетащить сюда</span></p>
+            </div>
             <button id="choose-file" class="button primary" type="button" disabled>Выбрать XLSX</button>
           </div>
+          <dl class="file-columns" aria-label="Обязательные столбцы">
+            <div><dt>Название</dt><dd><code>title</code></dd></div>
+            <div><dt>Адрес</dt><dd><code>address</code></dd></div>
+          </dl>
+          <p class="hint">Файл обрабатывается на этом устройстве.</p>
           <div class="import-footer">
             <button id="load-demo" class="text-button" type="button" disabled>Попробовать на примере</button>
             <button id="return-review" class="text-button" type="button" hidden>Продолжить текущую проверку</button>
@@ -72,7 +73,7 @@
 
         <form class="panel filters-panel" id="import-filters" aria-labelledby="filters-title">
           <div class="section-head">
-            <div><h2 id="filters-title">Фильтры</h2><p class="muted">Применяются при загрузке файла.</p></div>
+            <div><h2 id="filters-title">Фильтры</h2><p class="muted">Настройте перед импортом</p></div>
           </div>
           <label for="region">Регион</label>
           <div class="select"><select id="region" name="region">

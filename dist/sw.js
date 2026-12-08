@@ -1,5 +1,5 @@
 const PREFIX = "geolead-review-static-";
-const CACHE = PREFIX + "v2";
+const CACHE = PREFIX + "v3";
 const BASE = new URL("./", self.location.href);
 const SHELL = BASE.href;
 const FILES = [

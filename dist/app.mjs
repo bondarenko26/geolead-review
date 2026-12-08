@@ -214,7 +214,7 @@ function candidateCard(index, editing = false) {
     details.append(el("div", {}, el("dt", {}, label), el("dd", {}, content)));
   }
   const maps = el("a", {
-    class: "button accent", href: searchUrl(row, indexes), target: "_blank", rel: "noopener noreferrer",
+    class: "button primary", href: searchUrl(row, indexes), target: "_blank", rel: "noopener noreferrer",
   }, el("span", { class: "icon icon-map", "aria-hidden": "true" }), "Найти в Яндекс Картах");
   const statusButtons = STATUSES.map(({ id, label }) => button(label, "status", "secondary", {
     "data-status": id, "data-index": index, "aria-pressed": mark.status === id ? "true" : "false",
@@ -227,17 +227,17 @@ function candidateCard(index, editing = false) {
   return el("article", { class: "panel candidate-card" },
     el("div", { class: "card-top" },
       el("span", { class: "card-index" }, `Карточка ${index + 1} из ${total}`),
-      el("span", {}, `Строка Excel ${row.sourceRow}`)),
+      el("span", { class: "source-row" }, "Строка Excel ", el("b", {}, String(row.sourceRow)))),
     el("header", {},
       el("h2", { class: "candidate-title", tabindex: "-1" }, title),
       el("p", { class: "address" }, address),
       rating || reviews ? el("div", { class: "rating-line" },
-        rating ? el("span", { class: "pill" }, `★ ${rating}`) : null,
-        reviews ? el("span", { class: "muted" }, `Отзывы: ${reviews}`) : null,
+        rating ? el("span", { class: "rating-value" }, `Рейтинг ${rating}`) : null,
+        reviews ? el("span", { class: "muted" }, `Отзывы ${reviews}`) : null,
       ) : null,
     ),
+    el("div", { class: "card-actions map-action" }, maps),
     details,
-    el("div", { class: "card-actions" }, maps),
     el("div", { class: "status-area" },
       el("div", { class: "status-title" }, el("h3", {}, "Статус проверки"), statusPill(mark.status)),
       el("div", { class: "status-grid", role: "group", "aria-label": "Установить статус" }, ...statusButtons),
